@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "internal://document-factory/tokens",
+  "title": "document-factory design tokens",
+  "description": "Stessa forma di code/tmi-document-formatter/tokens/design-tokens.json — un profilo (tecnico, commerciale, ...) di document-factory DEVE restare compatibile con questa forma, perché lo stesso file alimenta sia il nostro adapter HTML/PDF (theme.py legge solo colors/fonts/typography) sia docx_adapter.js di tmi-document-formatter (legge anche layout/components). Non semplificare questo schema senza verificare che docx_adapter.js continui a funzionare con l'output.",
+  "type": "object",
+  "required": ["colors", "allowedColorHex", "fonts", "allowedFonts", "typography", "layout", "components"],
+  "properties": {
+    "version": { "type": "string" },
+    "note": { "type": "string" },
+    "colors": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["hex"],
+        "properties": {
+          "hex": { "type": "string", "pattern": "^[0-9A-Fa-f]{6}$" },
+          "usage": { "type": "string" }
+        }
+      }
+    },
+    "allowedColorHex": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[0-9A-Fa-f]{6}$" },
+      "minItems": 1
+    },
+    "fonts": {
+      "type": "object",
+      "required": ["sans", "mono"],
+      "properties": {
+        "sans": { "type": "string" },
+        "mono": { "type": "string" }
+      }
+    },
+    "allowedFonts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "typography": {
+      "type": "object",
+      "required": ["h1", "h2", "h3", "body", "codeBlock", "codeInline"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sizePt", "weight", "font"],
+        "properties": {
+          "sizePt": { "type": "number" },
+          "weight": { "type": "string" },
+          "font": { "type": "string", "enum": ["sans", "mono"] },
+          "color": { "type": "string" }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "description": "Consumato solo da docx_adapter.js (DOCX). L'adapter HTML/PDF di document-factory lo ignora: dimensioni pagina/margini per il PDF sono gestiti da Playwright (format A4 + margin fissi), non da qui.",
+      "required": ["pageSize", "contentWidthDXA"]
+    },
+    "components": {
+      "type": "object",
+      "description": "Consumato da docx_adapter.js. theme.py (HTML/PDF) usa solo components.callouts per mappare fg/bg dei callout; il resto è ignorato lato HTML.",
+      "required": ["callouts"],
+      "properties": {
+        "callouts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["fg", "bg"],
+            "properties": {
+              "fg": { "type": "string" },
+              "bg": { "type": "string" },
+              "icon": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

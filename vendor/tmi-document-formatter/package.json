@@ -1,0 +1,17 @@
+{
+  "name": "tmi-document-formatter",
+  "version": "1.0.0",
+  "description": "Motore token-driven per documenti brandizzati (DOCX/PDF/MD/HTML/PPTX/XLSX) da un unico content.json, con preflight bloccante. Fonte di verità: tokens/design-tokens.json.",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build-and-deliver.js",
+    "preflight": "node scripts/preflight.js"
+  },
+  "dependencies": {
+    "docx": "^9.7.1"
+  }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>{{ doc.title }} · {{ doc.client }}</title>
+<style>{{ root_css|safe }}</style>
+<style>{{ base_css|safe }}</style>
+</head>
+<body>
+
+{% if doc.cover != "none" %}
+<section class="cover">
+    <div class="cover-header">
+        <div>{{ logo_svg|safe }}</div>
+        <div class="cover-brand-text">
+            {{ doc.company_name }}<br>
+            <span style="opacity: 0.7;">{{ doc.company_url }}</span>
+        </div>
+    </div>
+
+    <div class="cover-body">
+        {% if doc.cover == "full" %}
+        <div class="cover-rect-tag">{{ doc.eyebrow }}</div><br>
+        {% else %}
+        <span class="cover-eyebrow">{{ doc.eyebrow }}</span>
+        {% endif %}
+        <h1 class="cover-title">{{ doc.title|safe }}</h1>
+        {% if doc.subtitle %}<p class="cover-subtitle">{{ doc.subtitle|safe }}</p>{% endif %}
+
+        <div class="cover-client-block">
+            <div class="cover-client-name">{{ doc.client }}</div>
+            {% if doc.target_url %}<div class="cover-client-url">{{ doc.target_url }}</div>{% endif %}
+        </div>
+
+        <div class="cover-meta">
+            <div class="cover-meta-item">
+                <div class="cover-meta-label">Data documento</div>
+                <div class="cover-meta-value">{{ doc.date }}</div>
+            </div>
+            {% if doc.period %}
+            <div class="cover-meta-item">
+                <div class="cover-meta-label">Periodo</div>
+                <div class="cover-meta-value">{{ doc.period }}</div>
+            </div>
+            {% endif %}
+            <div class="cover-meta-item">
+                <div class="cover-meta-label">Versione</div>
+                <div class="cover-meta-value">{{ doc.version }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cover-decoration"></div>
+    <div class="cover-decoration-2"></div>
+
+    <div class="cover-footer">
+        <div class="cover-footer-company">{{ doc.company_name }}</div>
+        <div class="cover-footer-tagline">{{ doc.company_tagline }}</div>
+    </div>
+</section>
+{% endif %}
+
+<section class="page">
+    <div class="page-header">
+        <div>{{ logo_small_svg|safe }}</div>
+        <div class="page-header-meta">{{ doc.client }} &middot; {{ doc.date }}</div>
+    </div>
+
+    {{ body|safe }}
+</section>
+
+<div class="page-footer">
+    <span>{{ doc.title }}{% if doc.client %} &middot; {{ doc.client }}{% endif %}</span>
+    <span>v{{ doc.version }}</span>
+</div>
+
+</body>
+</html>

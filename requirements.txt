@@ -1,0 +1,15 @@
+jinja2>=3.1
+markdown>=3.5
+playwright>=1.40
+PyYAML>=6.0
+jsonschema>=4.17
+# Merge cover+contenuto in un unico PDF (render_pdf.py: due stampe Playwright,
+# l'header ripetuto non deve comparire sulla cover).
+pypdf>=4.0
+# Scheda profilo (describe_profile.py): subset + embedding font Montserrat in woff2.
+# Se assenti, la scheda si genera comunque ma senza font embeddati (fallback silenzioso).
+fonttools>=4.40
+brotli>=1.0
+# Ingest da PDF con immagini (ingest_doc.py --source *.pdf). OPZIONALE: solo per il PDF;
+# l'ingest .docx usa pandoc (binario esterno, non pip). Scommenta se ti serve il PDF.
+# PyMuPDF>=1.23

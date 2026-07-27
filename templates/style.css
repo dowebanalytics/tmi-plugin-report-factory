@@ -1,0 +1,159 @@
+/* document-factory — foglio di stile statico. I valori --color-*/--font-*
+   vengono iniettati a runtime da theme.py (blocco :root separato, vedi
+   render_html.py). Qui solo selettori strutturali, mai colori/font letterali. */
+
+@page { size: A4; margin: 0; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-body);
+  background: var(--color-white);
+  font-size: 10.5pt;
+  line-height: 1.5;
+}
+
+/* ---------- Cover ---------- */
+.cover {
+  position: relative;
+  width: 210mm;
+  height: 281mm; /* schermo: nessun margin PDF riservato */
+  padding: 20mm 18mm;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  page-break-after: always;
+}
+/* In stampa la cover è generata con lo stesso margin.top/bottom (16mm/16mm)
+   del resto del documento (vedi render_pdf.py — serve a mantenere identica
+   l'impaginazione, quindi pageNumber/totalPages, tra la stampa della cover
+   e quella del contenuto, anche se la cover riceve un header_template vuoto). */
+@media print {
+  .cover { height: 265mm; } /* 297mm A4 - 16mm top - 16mm bottom */
+}
+.cover-header { display: flex; align-items: center; gap: 12px; justify-content: var(--cover-header-justify, flex-start); }
+.cover-logo { height: var(--cover-logo-height, 28px); width: auto; }
+.cover-brand-text { font-size: 8.5pt; color: var(--color-gray); line-height: 1.3; }
+.cover-body { margin-top: 48mm; max-width: 140mm; }
+.cover-eyebrow {
+  display: inline-block;
+  font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--color-primary);
+  margin-bottom: 10px;
+}
+.cover-rect-tag {
+  display: inline-block;
+  background: var(--color-primary); color: var(--color-white);
+  font-size: 8.5pt; font-weight: 700; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 2px; margin-bottom: 10px;
+}
+.cover-title { font-size: 23pt; font-weight: 700; color: var(--color-black111); margin: 0 0 8px; line-height: 1.15; }
+.cover-subtitle { font-size: 12pt; color: var(--color-gray); margin: 0 0 20px; }
+.cover-client-block { margin-bottom: 20px; }
+.cover-client-name { font-size: 13pt; font-weight: 700; color: var(--color-heading-text); }
+.cover-client-url { font-size: 9pt; color: var(--color-gray); }
+.cover-meta { display: flex; gap: 28px; margin-top: 10px; }
+.cover-meta-label { font-size: 7pt; font-weight: 700; text-transform: uppercase; color: var(--color-gray); }
+.cover-meta-value { font-size: 11pt; font-weight: 700; color: var(--color-heading-text); }
+.cover-decoration, .cover-decoration-2 {
+  position: absolute; right: 0; bottom: 0; width: 0; height: 0;
+  border-style: solid; opacity: 0.9;
+}
+.cover-decoration { border-width: 0 0 90mm 90mm; border-color: transparent transparent var(--color-gold) transparent; }
+.cover-decoration-2 { border-width: 0 0 60mm 60mm; border-color: transparent transparent var(--color-primary) transparent; }
+.cover-footer { position: absolute; left: 18mm; bottom: 16mm; max-width: 92mm; z-index: 1; }
+.cover-footer-company { font-size: 9pt; font-weight: 700; color: var(--color-heading-text); }
+.cover-footer-tagline { font-size: 8pt; color: var(--color-gray); }
+
+/* ---------- Pagine di contenuto ---------- */
+.page { width: 210mm; min-height: 297mm; padding: 16mm 18mm 22mm; }
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--color-border); padding-bottom: 8px; margin-bottom: 16px;
+}
+.page-header-logo { height: 16px; width: auto; }
+.page-header-meta { font-size: 8.5pt; color: var(--color-gray); }
+
+/* In stampa/PDF l'header (logo + cliente/data) si ripete su ogni pagina via
+   header_template nativo di Playwright (vedi render_pdf.py) — quello in-flow
+   qui sopra serve solo alla vista HTML a schermo, va nascosto in stampa per
+   non duplicarlo; il padding-top di .page passa alla riserva margin.top del
+   PDF (16mm), altrimenti si sommerebbe. */
+@media print {
+  .page-header { display: none; }
+  .page { padding-top: 0; }
+}
+
+/* ---------- Tipografia ---------- */
+h1, h2, h3, h4 { font-family: var(--font-sans); color: var(--color-heading-text); }
+h1 {
+  font-size: 22pt; font-weight: 700; margin: 0 0 14px;
+  border-left: 4pt solid var(--color-primary); padding-left: 10px;
+  page-break-after: avoid;
+}
+h2 { font-size: 16pt; font-weight: 700; margin: 28px 0 10px; page-break-after: avoid; }
+h3 { font-size: 13pt; font-weight: 600; color: var(--color-primary-dark); margin: 20px 0 8px; page-break-after: avoid; }
+h4 { font-size: 10.5pt; font-weight: 600; text-transform: uppercase; color: var(--color-gray); margin: 16px 0 6px; page-break-after: avoid; }
+/* page-break-after:avoid (sopra) impedisce solo un break subito dopo il titolo;
+   da solo non basta a evitare un titolo "orfano" con una sola riga di contenuto
+   prima del salto pagina. Il blocco che segue il titolo non si spezza al suo
+   interno: insieme ai due vincoli il titolo si sposta in blocco con TUTTO il
+   blocco successivo, oppure entrambi restano sulla pagina corrente. */
+h1 + *, h2 + *, h3 + *, h4 + * { page-break-inside: avoid; }
+/* Ogni sezione H1/H2 inizia su una nuova pagina; la prima (subito dopo l'header
+   di pagina, cioè la prima sezione dopo la cover) non forza un break -> niente
+   pagina bianca iniziale. */
+h1, h2 { page-break-before: always; break-before: page; }
+.page-header + h1, .page-header + h2 { page-break-before: avoid; break-before: avoid; }
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; }
+li { margin-bottom: 4px; }
+img { max-width: 100%; height: auto; }
+figure.doc-figure { margin: 14px 0 18px; text-align: center; page-break-inside: avoid; }
+figure.doc-figure img { max-width: 100%; height: auto; border: 1px solid var(--color-border); border-radius: 3px; }
+figure.doc-figure figcaption { margin-top: 6px; font-family: var(--font-sans); font-size: 8.5pt; font-style: italic; color: var(--color-gray); }
+code { font-family: var(--font-mono); font-size: 0.92em; color: var(--color-primary-dark); background: var(--color-light-bg); padding: 1px 4px; border-radius: 3px; }
+pre {
+  font-family: var(--font-mono); font-size: 9pt; line-height: 1.5;
+  background: var(--color-ink); color: var(--color-code-on-dark);
+  padding: 12px 14px; border-radius: 4px; overflow-x: auto;
+  page-break-inside: avoid;
+}
+pre code { background: transparent; color: inherit; padding: 0; }
+
+/* ---------- Tabelle ---------- */
+table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 9.5pt; page-break-inside: avoid; }
+thead th {
+  background: var(--color-primary); color: var(--color-white);
+  font-weight: 700; text-transform: uppercase; font-size: 8.5pt;
+  text-align: left; padding: 7px 10px;
+}
+tbody td { padding: 6px 10px; border-bottom: 1px solid var(--color-border); }
+tbody tr:nth-child(even) { background: var(--color-light-bg); }
+
+/* ---------- Callout ---------- */
+.callout {
+  border-left: 3pt solid var(--color-border);
+  padding: 10px 14px; margin: 0 0 14px; border-radius: 3px;
+  page-break-inside: avoid;
+}
+.callout-label { display: block; font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.callout-text p:last-child { margin-bottom: 0; }
+.callout.nota       { border-left-color: var(--callout-nota-fg);       background: var(--callout-nota-bg); }
+.callout.nota .callout-label             { color: var(--callout-nota-fg); }
+.callout.consiglio   { border-left-color: var(--callout-consiglio-fg);   background: var(--callout-consiglio-bg); }
+.callout.consiglio .callout-label        { color: var(--callout-consiglio-fg); }
+.callout.attenzione  { border-left-color: var(--callout-attenzione-fg);  background: var(--callout-attenzione-bg); }
+.callout.attenzione .callout-label       { color: var(--callout-attenzione-fg); }
+.callout.pericolo    { border-left-color: var(--callout-pericolo-fg);    background: var(--callout-pericolo-bg); }
+.callout.pericolo .callout-label         { color: var(--callout-pericolo-fg); }
+
+/* ---------- Footer statico (vista HTML, non stampa) ---------- */
+.page-footer {
+  display: flex; justify-content: space-between;
+  font-size: 8pt; color: var(--color-gray);
+  border-top: 1px solid var(--color-border); padding: 10px 18mm;
+}
+@media print { .page-footer { display: none; } }
